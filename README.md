@@ -10,11 +10,8 @@
 申报的文档已经解析并转换成了markdown格式。
 不需要对图片的内容进行审查。
 
-## 功能演示视频
 
-[▶ 点击观看功能讲解演示视频（约 3 分 17 秒，女声配音）](docs/demo/game-review-demo.mp4)
-
-[![功能演示视频](docs/screenshots/01-docs.png)](docs/demo/game-review-demo.mp4)
+视频讲解：[视频链接](https://www.bilibili.com/video/BV1E5UjzmEEE/?spm_id_from=333.1368.list.card_archive.click)
 
 ## 界面截图
 
