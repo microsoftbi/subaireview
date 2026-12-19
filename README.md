@@ -1,8 +1,36 @@
 # 游戏申报智能审批系统
 
-依据《游戏发布申报审批规则 v1.1》实现：上传申报文档 → 解析章节 → 逐条规则比对 → 生成审批报告 → 点击结论定位原文。
+这是一个纯技术验证项目，探索通过LLM的方式来做常规的文档申报自动审批。
+
+操作流程：上传申报文档 → 解析章节 → 逐条规则比对 → 生成审批报告 → 点击结论定位原文。
 
 技术架构：**React + Vite / FastAPI / SQLite**
+
+## 界面截图
+
+### 申报管理
+
+![申报管理](docs/screenshots/01-docs.png)
+
+### 上传文档
+
+![上传文档](docs/screenshots/02-upload.png)
+
+### 规则提示词维护
+
+![规则提示词维护](docs/screenshots/03-rules.png)
+
+### 大模型配置
+
+![大模型配置](docs/screenshots/04-settings.png)
+
+### 审批报告
+
+![审批报告](docs/screenshots/05-report.png)
+
+### 审计日志
+
+![审计日志](docs/screenshots/06-audit.png)
 
 ## 一、目录结构
 
@@ -18,8 +46,15 @@ game-review/
 │  │  └─ db.py         SQLite 数据访问层
 │  ├─ seed/            3 份示例申报文档（可直接载入体验）
 │  └─ requirements.txt
+├─ docs/
+│  ├─ rule/            审批规则与 LLM 提示词库
+│  ├─ submit/          示例申报文档
+│  └─ screenshots/     README 界面截图
 └─ frontend/
-   ├─ src/App.jsx      单页：上传区、文档列表、报告弹层、原文定位
+   ├─ index.html / report.html / settings.html   主页面、审批报告页、模型配置页入口
+   ├─ src/App.jsx      主页面：上传、申报管理、规则维护、审计日志
+   ├─ src/ReportPage.jsx   审批报告独立页面
+   ├─ src/SettingsPage.jsx 大模型配置页面
    ├─ src/api.js
    └─ src/styles.css   蓝白配色，与原型一致
 ```
@@ -40,29 +75,29 @@ npm run dev        # 开发：http://localhost:5173，/api 自动代理到 8000
 npm run build      # 产物在 frontend/dist，后端启动时自动挂载到 /
 ```
 
-打开 http://localhost:5173 → 点「载入示例」→ 对任一文档点「智能审批」→ 「查看报告」（独立页面 `/report.html?doc={文档ID}`，左侧为审查条目列表，右侧自上而下为统计、规则详情与文档原文）→ 「审计日志」查看每条规则的输入（提示词、送审材料）与模型输出，也可直接访问审计链接 `/?doc={文档ID}&view=logs`。
+打开 <http://localhost:5173> → 点「载入示例」→ 对任一文档点「智能审批」→ 「查看报告」（独立页面 `/report.html?doc={文档ID}`，左侧为审查条目列表，右侧自上而下为统计、规则详情与文档原文）→ 「审计日志」查看每条规则的输入（提示词、送审材料）与模型输出，也可直接访问审计链接 `/?doc={文档ID}&view=logs`。
 
 ## 三、审核规则（当前 11 条）
 
-| 编号 | 名称 | 判定方式 | 定位章节 |
-|---|---|---|---|
-| V-002 | 章节完整性（00～10） | 提示词 | — |
-| V-001 | 必填要素齐全（版号/类型/付费/适龄） | 提示词 | 01 |
-| V-025 | 名称含阿拉伯数字 | 提示词 | 00 |
-| V-017 | 红线词库命中 | 提示词 | 命中章节 |
-| V-019 | 章节内容完整性（空章节） | 提示词 | 对应章节 |
-| V-013 | 枚举值合法性（付费模式/联网方式） | 提示词 | 01 |
-| L-03 | 敏感题材说明充分性 | 提示词 | 03 |
-| L-06 | 概率公示清晰度 | 提示词 | 05 |
-| L-08 | 防沉迷说明实质充分 | 提示词 | 06 |
-| L-09 | 自审清单与整改自洽 | 提示词 | 08 |
-| L-13 | 文档内部表述矛盾 | 提示词 | 01/07 |
+| 编号    | 名称                  | 判定方式 | 定位章节  |
+| ----- | ------------------- | ---- | ----- |
+| V-002 | 章节完整性（00～10）        | 提示词  | —     |
+| V-001 | 必填要素齐全（版号/类型/付费/适龄） | 提示词  | 01    |
+| V-025 | 名称含阿拉伯数字            | 提示词  | 00    |
+| V-017 | 红线词库命中              | 提示词  | 命中章节  |
+| V-019 | 章节内容完整性（空章节）        | 提示词  | 对应章节  |
+| V-013 | 枚举值合法性（付费模式/联网方式）   | 提示词  | 01    |
+| L-03  | 敏感题材说明充分性           | 提示词  | 03    |
+| L-06  | 概率公示清晰度             | 提示词  | 05    |
+| L-08  | 防沉迷说明实质充分           | 提示词  | 06    |
+| L-09  | 自审清单与整改自洽           | 提示词  | 08    |
+| L-13  | 文档内部表述矛盾            | 提示词  | 01/07 |
 
 **判定方式**：全部规则由大模型按提示词审查，不再包含代码判定逻辑。规则提示词保存在 SQLite 的 `rules` 表中（首次启动时由 `rules.py` 的默认规则自动写入），可在前端「规则维护」中查看、编辑与恢复默认；每条规则同时声明送审材料范围（指定章节正文、章节清单或全文），由引擎组装后逐条调用模型。
 
 ## 四、接入大模型
 
-所有规则均依赖大模型。推荐打开「模型配置」页面（`/settings.html`，主界面右上角「模型配置」入口）填写 API Key、接口地址与模型名称，保存到 SQLite 后立即生效，无需重启。
+所有规则均依赖大模型。推荐打开「模型配置」页面（`/settings.html`，顶部菜单栏「模型配置」入口）填写 API Key、接口地址与模型名称，保存到 SQLite 后立即生效，无需重启。
 
 也可通过环境变量配置（SQLite 中的配置优先于环境变量）：
 
@@ -76,23 +111,23 @@ export LLM_MODEL=gpt-4o-mini
 
 ## 五、接口
 
-| 方法 | 路径 | 说明 |
-|---|---|---|
-| GET | /api/health | 健康检查，返回是否已接入大模型 |
-| GET | /api/settings | 读取大模型配置（Key 脱敏） |
-| PUT | /api/settings | 保存大模型配置（`api_key` / `base_url` / `model`） |
-| GET | /api/rules | 规则清单（读取 SQLite 中的提示词） |
-| PUT | /api/rules/{rule_id} | 修改规则提示词（body：`{"prompt": "..."}`） |
-| POST | /api/rules/{rule_id}/reset | 将规则提示词恢复为默认 |
-| POST | /api/documents | 上传（multipart 字段 `file`） |
-| GET | /api/documents | 列表（含进度与汇总） |
-| GET | /api/documents/{id} | 详情 |
-| DELETE | /api/documents/{id} | 删除 |
-| POST | /api/documents/{id}/review | 发起审批（后台异步） |
-| GET | /api/documents/{id}/report | 审批报告（规则逐条结果） |
-| GET | /api/documents/{id}/logs | 审计日志（最近一次审批每条规则的输入与模型输出） |
-| GET | /api/documents/{id}/sections | 章节原文（用于定位） |
-| POST | /api/seed | 载入 seed/ 下示例文档 |
+| 方法     | 路径                           | 说明                                        |
+| ------ | ---------------------------- | ----------------------------------------- |
+| GET    | /api/health                  | 健康检查，返回是否已接入大模型                           |
+| GET    | /api/settings                | 读取大模型配置（Key 脱敏）                           |
+| PUT    | /api/settings                | 保存大模型配置（`api_key` / `base_url` / `model`） |
+| GET    | /api/rules                   | 规则清单（读取 SQLite 中的提示词）                     |
+| PUT    | /api/rules/{rule\_id}        | 修改规则提示词（body：`{"prompt": "..."}`）         |
+| POST   | /api/rules/{rule\_id}/reset  | 将规则提示词恢复为默认                               |
+| POST   | /api/documents               | 上传（multipart 字段 `file`）                   |
+| GET    | /api/documents               | 列表（含进度与汇总）                                |
+| GET    | /api/documents/{id}          | 详情                                        |
+| DELETE | /api/documents/{id}          | 删除                                        |
+| POST   | /api/documents/{id}/review   | 发起审批（后台异步）                                |
+| GET    | /api/documents/{id}/report   | 审批报告（规则逐条结果）                              |
+| GET    | /api/documents/{id}/logs     | 审计日志（最近一次审批每条规则的输入与模型输出）                  |
+| GET    | /api/documents/{id}/sections | 章节原文（用于定位）                                |
+| POST   | /api/seed                    | 载入 seed/ 下示例文档                            |
 
 ## 六、已知边界
 
