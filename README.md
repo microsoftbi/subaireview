@@ -10,8 +10,11 @@
 申报的文档已经解析并转换成了markdown格式。
 不需要对图片的内容进行审查。
 
-讲解视频在docs/demo文件夹下。
+## 功能演示视频
 
+[▶ 点击观看功能讲解演示视频（约 3 分 17 秒，女声配音）](docs/demo/game-review-demo.mp4)
+
+[![功能演示视频](docs/screenshots/01-docs.png)](docs/demo/game-review-demo.mp4)
 
 ## 界面截图
 
